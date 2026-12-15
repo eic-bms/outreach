@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Company finder · Sales Outreach</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="accounts.js"></script><script defer src="search.js"></script>
+<script defer src="influence.js"></script><script defer src="strategy.js"></script>
+<script defer src="view.js"></script>
+<script defer src="research.js"></script>
+<!-- local --><script defer src="live.js"></script><!-- /local -->
+<script defer src="directory.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+<symbol id="i-companies" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h10v17m0-12h4v12M9 8h2m-2 4h2m-2 4h2"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 16V9h5V4h5l3 12H9m-6 0h1m14-13v15h4M8 9l6 1M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-role" viewBox="0 0 24 24"><path d="M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM17 4a4 4 0 0 1 0 7m1 4q4 1 4 6"/></symbol>
+<symbol id="i-world" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20Z"/></symbol>
+<symbol id="i-warehouse" viewBox="0 0 200 100">
+<g stroke="none"><circle cx="139" cy="38" r="32" fill="#fff2cd"/><path fill="#e2f3ed" d="M7 85V49l38-19 38 19v36zm76 0V36l30-14 34 15v48z"/></g>
+<g stroke="#7db7ae" stroke-width="1.5"><path d="M6 50l39-20 38 20v35H8V50m60-9 45-21 36 18m-2 1v46M94 41h38m-38 6h38M18 58h18v27M45 58h27v27M48 64h21m-21 5h21m-21 5h21"/><path d="M4 85h192M22 91h68m60 0h37"/></g>
+<g stroke="#15685f" stroke-width="2.5"><path fill="white" d="M109 68V40h23l9 28Z"/><path d="m125 61 7-6m-18-2v8h8M101 41h5"/><path fill="#44ac94" d="M96 80V63h24v7h17l5 10Z"/><path d="M145 33v47h39M150 51v26"/><path fill="#ffdb8a" stroke="#c89945" d="M155 56h24v20h-24zm9 0v8h6v-8"/><g fill="#194b50" stroke="white" stroke-width="2"><circle cx="105" cy="80" r="7"/><circle cx="134" cy="79" r="8"/></g></g>
+</symbol></defs></svg>
+<header><div class="wrap bar">
+<strong class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#00695c"/><path fill="#a2f4c6" d="M7 27V17l6-4v14zm8 0V11l6-4v20z"/><path fill="white" d="M23 27V16l6-4v15z"/></svg>Sales Outreach</strong>
+<nav aria-label="Company research">
+<button id="browseEgypt"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>All companies <span id="totalListings"></span></button>
+<button id="browseForklifts"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg>Forklift prospects <span id="totalProspects"></span></button>
+<button id="home"><svg class="icon" aria-hidden="true"><use href="#i-companies"/></svg>Reviewed <span id="totalReviewed"></span></button>
+</nav>
+<span class="market"><span class="demo" hidden>Fictional demo</span><svg width="21" height="14" viewBox="0 0 21 14" aria-hidden="true"><path fill="#ce2838" d="M0 0h21v5H0z"/><path fill="#202327" d="M0 9h21v5H0z"/><path fill="#b48621" d="M9 5h3l-1 4h-1z"/></svg>Egypt</span>
+</div></header>
+<main class="wrap">
+<div class="line finder-title"><div><h1 id="pageTitle">Company finder</h1><p id="intro"></p></div>
+<button id="researchToggle" aria-controls="research" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span id="researchLabel">Research a company</span></button></div>
+<div id="egypt" aria-labelledby="pageTitle" role="region">
+<div class="filters">
+<input class="search" type="search" id="egyptQuery" dir="auto" placeholder="Company or activity · اسم أو نشاط" aria-label="Company or activity" maxlength="150" autocomplete="off" autofocus>
+<input type="search" id="egyptCity" dir="auto" placeholder="City · المدينة" aria-label="City or area" maxlength="100" autocomplete="off">
+<select id="egyptGroup" aria-label="Business sector"><option value="">All sectors</option></select>
+<button id="egyptReset">Reset</button></div>
+<div id="egyptPresets"></div>
+<div class="forkliftFilters">
+<select id="forkliftFit" aria-label="Forklift evidence">
+<option value="">All listings</option>
+<option value="prospects">All prospects</option>
+<option value="fleet">Mentions forklifts</option>
+<option value="site">Documented facilities</option>
+<option value="activity">Activity only</option>
+<option value="sector">Broad sector only</option>
+<option value="limited">Low confidence</option>
+</select>
+<select id="pageSource" aria-label="Company page source">
+<option value="">All page sources</option>
+<option value="any">Any recorded company page</option>
+<option value="linkedin">LinkedIn company</option>
+<option value="yellow" disabled>Yellow Pages · Permission pending</option>
+</select>
+<select id="equipment" aria-label="Potential equipment fit">
+<option value="">All equipment</option>
+<option value="lift">Forklifts</option>
+<option value="reach">Reach trucks</option>
+<option value="handling">Pallet &amp; material handling</option>
+</select>
+</div>
+<small id="forkliftNote" hidden>Equipment suggestions are estimates, including broad sectors with no confirmed facility. Check the operating site, rack height and buying plans. Recorded LinkedIn identifiers date from Q4 2023; current pages are unverified.</small>
+<div id="egyptKnown" aria-label="Reviewed companies outside the listing count"></div>
+<div class="summary"><span id="egyptCount" role="status"></span><div class="line" id="pager" hidden>
+<button id="egyptFirst">First</button><button id="egyptPrev">Previous</button>
+<div class="line jump"><label>Page <input id="egyptPage" type="number" min="1" required inputmode="numeric"> of <span id="egyptPages"></span></label><button id="egyptGo">Go</button></div>
+<button id="egyptNext">Next</button><button id="egyptLast">Last</button>
+</div></div>
+<section aria-label="Business listings"><div class="columns" aria-hidden="true"><span>Company</span><span>Activity</span><span>City</span><span>Find roles →</span></div><div id="egyptRows"></div></section>
+<button id="egyptManual">Missing a company? Research by name</button>
+<!-- local --><small>Includes selected <a href="https://huggingface.co/datasets/bigpictureio/companies-2023-q4-sm" target="_blank" rel="noopener noreferrer">BigPicture Companies, Q4 2023</a> records under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By 1.0</a>, modified by selection, grouping and merging. Company pages and staff ranges may have changed. A listed headquarters can differ from the operating site. Yellow Pages is manual search only; listing reuse requires permission under its <a href="https://yellowpages.com.eg/en/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">source terms</a>.</small><!-- /local -->
+<!-- local --><small>Business listings from <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener noreferrer">Overture Maps Places</a> · 18 Nov 2026 · Filtered and grouped locally · <a href="CDLA-Permissive-2.0.txt" target="_blank" rel="noopener noreferrer">CDLA Permissive 2.0</a> and CC0. Contributors include Meta, Microsoft, AllThePlaces, OpenTravel, PinMeTo, Uberall and Overture. Check the company and location before outreach.</small><!-- /local -->
+</div>
+<div id="sample" hidden>
+<div class="filters">
+<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" dir="auto" aria-label="Search companies, domains, industries, locations or roles" placeholder="Search by company, sector, city or role" maxlength="150" autocomplete="off"></label>
+<select id="role" aria-label="Suggested role"><option value="">All roles</option></select>
+<select id="channel" aria-label="Published email"><option value="">All contact types</option><option value="published">Any public email</option><option value="general">General or facility</option><option value="specific">Specialized inbox</option><option value="missing">No email found</option></select>
+<button id="clear" aria-label="Reset filters" title="Reset filters"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+</div>
+<div class="summary">
+<span id="count" role="status"></span>
+
+<div class="sources" role="radiogroup" aria-label="Show companies by evidence source">
+<label><input name="evidence" type="radio" id="allSources" checked>All sources</label>
+<label><input name="evidence" type="radio" id="onlyListed">Company listings <span id="coverage"></span></label>
+<label><input name="evidence" type="radio" id="onlyProfiles">Self-reported <span id="profileCoverage"></span></label>
+</div>
+</div>
+<div class="lookup more-search"><button id="expandQuery" hidden>Search across Egypt →</button>
+<a id="external" target="_blank" rel="noopener noreferrer" hidden>Search Google ↗</a>
+<a id="mailSearch" target="_blank" rel="noopener noreferrer" hidden>Find public emails on Google ↗</a>
+</div>
+<div class="layout"><section id="results" aria-label="Company results"></section><section id="detail" aria-label="Selected company" tabindex="-1"></section></div>
+</div>
+<div id="research" hidden>
+
+<div class="layout">
+<section aria-label="Research inputs">
+<h2>Company details</h2>
+<label>Company name or domain<input id="newCompany" dir="auto" maxlength="150" placeholder="English or Arabic" autocomplete="off" spellcheck="false"></label>
+<small id="directoryHint"></small>
+<!-- local --><div id="online" hidden>
+<button id="findSite" disabled>Search official site</button>
+<small>Use only where permitted. New names go to Wikidata for suggestions. We read up to two public pages.</small>
+<div id="siteStatus" role="status"></div>
+<div id="siteChoices"></div>
+</div>
+<small id="offlineHint">For automatic research, run <code>node src/proof/finder.mts</code> in the project folder, then open <code>http://127.0.0.1:4187/#research</code>.</small><!-- /local -->
+<small class="demo" hidden>Fictional examples. Paste public company text to analyze it in this browser. External searches share the terms you choose.</small><small>Try an example</small><div id="examples" class="lookup"></div>
+<div id="discovery" class="lookup"></div>
+<button id="jumpFindings" hidden>View findings &amp; roles ↓</button>
+<hr>
+<h3>Check a company page manually</h3>
+<p>Open the official site yourself. Copy only public business details, leaving out personal data.</p>
+<label>Official page URL<input id="pageUrl" type="url" maxlength="2048" placeholder="https://company.eg/contact" autocomplete="off" spellcheck="false"></label>
+<label>Page text<textarea id="pageText" dir="auto" rows="5" maxlength="30000" autocomplete="off" spellcheck="false" placeholder="Paste contact details or an operations overview"></textarea></label>
+<label class="confirm"><input type="checkbox" id="confirmed" autocomplete="off">I checked this page belongs to the company.</label>
+<p role="alert" id="researchError"></p>
+<div class="lookup"><button id="analyze">Analyze text</button><button id="newReset">Start over</button></div>
+</section>
+<section aria-label="Research results">
+<div id="findings" role="status" tabindex="-1"></div>
+<div id="suggestions" hidden>
+<hr><h3>Roles to investigate</h3>
+<div class="role-inputs">
+<label>What are you selling?<select id="newOffer"></select></label>
+<label>What does the customer need?<select id="newNeed"><option value="">Use available page clues</option></select></label>
+</div>
+<div id="startRole" aria-live="polite" aria-atomic="true"></div>
+<div id="targets"></div>
+</div>
+</section>
+</div></div>
+<noscript>Enable JavaScript to search companies.</noscript>
+</main>
+</body></html>
