@@ -64,6 +64,8 @@
 <option value="">All page sources</option>
 <option value="any">Any recorded company page</option>
 <option value="linkedin">LinkedIn company</option>
+<option value="official">Company website reference</option>
+<option value="wikidata">Wikidata company</option>
 <option value="yellow" disabled>Yellow Pages · Permission pending</option>
 </select>
 <select id="equipment" aria-label="Potential equipment fit">
@@ -80,10 +82,12 @@
 <div class="line jump"><label>Page <input id="egyptPage" type="number" min="1" required inputmode="numeric"> of <span id="egyptPages"></span></label><button id="egyptGo">Go</button></div>
 <button id="egyptNext">Next</button><button id="egyptLast">Last</button>
 </div></div>
-<section aria-label="Business listings"><div class="columns" aria-hidden="true"><span>Company</span><span>Activity</span><span>City</span><span>Find roles →</span></div><div id="egyptRows"></div></section>
+<small>Repeated names appear once in the results. Open a group to choose a location. Matching names do not confirm that listings belong to the same company.</small>
+<section aria-label="Business listings"><div class="columns" aria-hidden="true"><span>Company / name group</span><span>Activity / listings</span><span>City</span><span>Find roles →</span></div><div id="egyptRows"></div></section>
 <button id="egyptManual">Missing a company? Research by name</button>
 <!-- local --><small>Includes selected <a href="https://huggingface.co/datasets/bigpictureio/companies-2023-q4-sm" target="_blank" rel="noopener noreferrer">BigPicture Companies, Q4 2023</a> records under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By 1.0</a>, modified by selection, grouping and merging. Company pages and staff ranges may have changed. A listed headquarters can differ from the operating site. Yellow Pages is manual search only; listing reuse requires permission under its <a href="https://yellowpages.com.eg/en/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">source terms</a>.</small><!-- /local -->
-<!-- local --><small>Business listings from <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener noreferrer">Overture Maps Places</a> · 18 Nov 2026 · Filtered and grouped locally · <a href="CDLA-Permissive-2.0.txt" target="_blank" rel="noopener noreferrer">CDLA Permissive 2.0</a> and CC0. Contributors include Meta, Microsoft, AllThePlaces, OpenTravel, PinMeTo, Uberall and Overture. Check the company and location before outreach.</small><!-- /local -->
+<!-- local --><small>Business listings from <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener noreferrer">Overture Maps Places</a> · Release dates shown per record · Filtered and grouped locally · <a href="CDLA-Permissive-2.0.txt" target="_blank" rel="noopener noreferrer">CDLA Permissive 2.0</a> and CC0. Contributors include Meta, Microsoft, AllThePlaces, OpenTravel, PinMeTo, Uberall and Overture. Check the company and location before outreach.</small><!-- /local -->
+<!-- local --><small>Includes partial Egyptian company metadata from <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener noreferrer">Wikidata structured data, CC0</a> and separately reviewed corporate references. Each record shows its source date. An observation or import date does not establish current operation, a specific factory or verified employment. Names and website references may be outdated. Missing businesses can be researched by name.</small><!-- /local -->
 </div>
 <div id="sample" hidden>
 <div class="filters">

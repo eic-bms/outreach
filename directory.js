@@ -1,5 +1,6 @@
 const directoryFold = typeof module === 'undefined' ? fold : require('./search.js').fold
 const getPages = meta => (typeof module === 'undefined' ? companyPages : require('./search.js').companyPages)(meta)
+const getDomain = value => (typeof module === 'undefined' ? companyDomain : require('./search.js').companyDomain)(value)
 const sectors = {
   industry: ['Manufacturing & industry', 'factory factories industrial مصانع مصنع صناعات صناعة صناعي'],
   logistics: ['Logistics & storage', 'freight shipping transport شحن نقل تخزين مخازن مستودعات لوجستيات'],
@@ -67,9 +68,14 @@ function forkliftFit(kind, key, meta) {
 function indexListings(rows, cities = new Map(), activities = new Map()) {
   return rows.map(([name, city, kind, group, meta]) => {
     if (!cities.has(city)) cities.set(city, cityIndex(city))
-    if (!activities.has(kind)) activities.set(kind, directoryFold(kind + ' ' + sectors[group].join(' ')))
+    const activityKey = group + ':' + kind
+    if (!activities.has(activityKey)) activities.set(activityKey, directoryFold(kind + ' ' + sectors[group].join(' ')))
     const key = directoryFold(name), fit = forkliftFit(kind, key, meta)
-    let activity = activities.get(kind)
+    const domain = getDomain(meta?.domain)
+    const aliasKeys = typeof meta?.aliases === 'string' ? meta.aliases.split('|').map(directoryFold).filter(Boolean) : []
+    const identity = [key, ...aliasKeys, directoryFold(domain)].join(' ')
+    const source = meta?.source || (meta?.companyOnly ? 'BigPicture' : 'Overture Maps')
+    let activity = activities.get(activityKey)
     const validPages = getPages(meta)
     const pages = Object.keys(validPages).length ? validPages : null
     if (meta?.segment) activity += ' ' + directoryFold(meta.segment)
@@ -81,22 +87,24 @@ function indexListings(rows, cities = new Map(), activities = new Map()) {
     if (kind.includes('packaging')) activity += ' تعبئه تغليف'
     if (kind.includes('food')) activity += ' اغذيه غذائيه'
     if (kind.includes('metal') || kind.includes('steel')) activity += ' معادن حديد'
-    return { name, city, kind, group, area:cities.get(city), activity, key, fit, pages,
-      companyOnly:!!meta?.companyOnly, scale:meta?.scale, limited:!!meta?.limited }
+    return { name, city, kind, group, area:cities.get(city), activity, key, identity, aliasKeys, fit, pages, domain,
+      companyOnly:!!meta?.companyOnly, scale:meta?.scale, limited:!!meta?.limited,
+      source, sourceDate:meta?.sourceDate || (source === 'BigPicture' ? 'Q4 2023' : source === 'Overture Maps' ? '18 Nov 2026' : 'Unknown'),
+      sourceId:meta?.sourceId || meta?.placeId || meta?.linkedin || '', note:meta?.note || '', missing:meta?.refreshMissing === true }
   })
 }
 function matchListings(index, query, city, group, filter = '', source = '', equipment = '') {
   const term = directoryFold(query), location = directoryFold(city)
   const words = term.split(' ').filter(Boolean), exact = [], prefix = [], rest = []
   for (const row of index) {
-    if (source && !(source === 'any' ? row.pages?.linkedin || row.pages?.yellow : row.pages && Object.hasOwn(row.pages, source))) continue
+    if (source && !(source === 'any' ? row.pages : row.pages && Object.hasOwn(row.pages, source))) continue
     if (equipment && !equipmentProfiles.get(equipment)?.includes(row.fit?.profile)) continue
     if (filter === 'prospects' && (!row.fit || row.limited)) continue
     if (filter && filter !== 'prospects' && row.fit?.tier !== filter) continue
     if ((group && row.group !== group) || (location && !row.area.includes(location))) continue
-    if (term && row.key === term) exact.push(row)
+    if (term && (row.key === term || row.aliasKeys.includes(term) || directoryFold(row.domain) === term)) exact.push(row)
     else if (term && row.key.startsWith(term)) prefix.push(row)
-    else if (words.every(w => row.key.includes(w) || row.activity.includes(w))) rest.push(row)
+    else if (words.every(w => row.identity.includes(w) || row.activity.includes(w))) rest.push(row)
   }
   if (filter === 'prospects') {
     const priority = { fleet:0, site:1, activity:2, sector:3 }
@@ -112,6 +120,32 @@ function listingPage(total, number) {
   return { start, end:Math.min(start + size, total), pages }
 }
 
+// A reversible display group, not a claim that namesakes share a legal identity.
+// Call only AFTER filtering so evidence from one location cannot qualify another.
+function groupListings(rows, totals = new Map()) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (!groups.has(row.key)) groups.set(row.key, { name:row.name, records:[], total:0 })
+    groups.get(row.key).records.push(row)
+  }
+  for (const [key, group] of groups) {
+    group.total = totals.get(key) ?? group.records.length
+    // Remove identical display records only; keep differing sources and evidence.
+    if (group.records.length > 1) {
+      const seen = new Set()
+      group.records = group.records.filter(row => {
+        const signature = JSON.stringify(row, (_key, value) =>
+          value && typeof value === 'object' && !Array.isArray(value)
+            ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value)
+        if (seen.has(signature)) return false
+        seen.add(signature)
+        return true
+      })
+    }
+  }
+  return [...groups.values()]
+}
+
 function mountDirectory() {
   const input = get('egyptQuery'), city = get('egyptCity'), group = get('egyptGroup')
   const rows = get('egyptRows'), count = get('egyptCount'), previous = get('egyptPrev'), next = get('egyptNext')
@@ -120,6 +154,7 @@ function mountDirectory() {
   const sourceFilter = get('pageSource'), equipment = get('equipment')
   const first = get('egyptFirst'), last = get('egyptLast')
   let index, matches, current = 1, loading = false
+  const totals = new Map()
   let active, origin = 'egypt', returnFocus
   const tabs = { egypt:get('browseEgypt'), forklifts:get('browseForklifts'), reviewed:get('home') }
   const directoryPage = () => filter.value ? 'forklifts' : 'egypt'
@@ -149,7 +184,7 @@ function mountDirectory() {
       filter.value ? 'Forklift prospects' : 'All companies in Egypt'
     get('intro').textContent = research ? 'Check company details and choose a role to investigate.' :
       reviewed ? finderIntro : finderData.demo ? 'Fictional listings for testing search and filters.' :
-      'Search saved listings by name, activity or city. Branches may appear separately. Coverage is partial.'
+      'Search saved listings by name, activity or city. Repeated names are grouped; open a result to choose a location. Company relationships need confirmation. Coverage is partial.'
   }
   function navigate(route, push = true) {
     const returning = active === 'research' && route === origin
@@ -172,9 +207,11 @@ function mountDirectory() {
     if (finderData.demo) return links
     if (item.pages?.linkedin) {
       links.append(link('LinkedIn company page', item.pages.linkedin),
-        el('small', 'BigPicture · Q4 2023 · Current page unverified'))
+        el('small', 'BigPicture · ' + item.sourceDate + ' · Current page unverified'))
     }
     if (item.pages?.yellow) links.append(link('Yellow Pages listing', item.pages.yellow))
+    if (item.pages?.wikidata) links.append(link('Wikidata company record', item.pages.wikidata))
+    if (item.pages?.official) links.append(link('Company website reference', item.pages.official), el('small', 'Source-reported website · Confirm the current company'))
     links.append(link('Search Yellow Pages', 'https://yellowpages.com.eg/en/search/' + encodeURIComponent(item.name)),
       el('small', 'Manual search · Match unknown'))
     return links
@@ -189,6 +226,8 @@ function mountDirectory() {
       info.append(el('br'), product + ' · Ask ' + role + ' — ' + question)
     }
     if (item) info.append(pageLinks(item))
+    if (item?.missing) info.append(el('p', 'Missing from the latest source check; retained pending review. Current status is unknown.'))
+    if (item?.note) info.append(el('p', item.note))
   }
   function page(number) {
     const range = listingPage(matches.length, number)
@@ -201,9 +240,9 @@ function mountDirectory() {
     get('pager').hidden = pages < 2
     previous.disabled = first.disabled = !start
     next.disabled = last.disabled = end >= matches.length
-    count.textContent = matches.length ? format(start + 1) + '–' + format(end) + ' of ' + format(matches.length) + ' listings' : 'No directory matches. Try another spelling or clear a filter.'
+    count.textContent = matches.length ? format(start + 1) + '–' + format(end) + ' of ' + format(matches.length) + ' results' : 'No directory matches. Try another spelling or clear a filter.'
     rows.replaceChildren()
-    for (const item of matches.slice(start, end)) {
+    function appendListing(item, target) {
       const btn = el('button'), name = el('b', item.name), area = el('span', item.city || 'City unknown')
       const activity = item.kind.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
       name.dir = area.dir = 'auto'
@@ -213,11 +252,32 @@ function mountDirectory() {
         const reason = fit.fact || forkliftProfiles[fit.profile][0] + ' · Check site operations.'
         btn.append(el('small', evidenceLabels[fit.tier] + ' · ' + reason, fit.tier))
       } else if (item.limited) btn.append(el('small', 'Low confidence · Check this listing.', 'limited'))
-      const provider = finderData.demo ? 'Fictional listing' : item.companyOnly ? 'BigPicture · Q4 2023 · Headquarters listing' : 'Overture Maps'
+      const provider = finderData.demo ? 'Fictional listing' : item.source + ' · ' + item.sourceDate + (item.source === 'BigPicture' ? ' · Headquarters reference' : '')
+      if (item.missing) btn.append(el('small', 'Missing from latest source · Review pending'))
+      if (!finderData.demo) btn.append(el('small', provider + (['Wikidata','Reviewed company'].includes(item.source) ? ' · Observed; verification unknown' : ' · Snapshot; current status unverified') + (item.sourceId ? ' · ' + item.sourceId : '')))
       const source = fit?.fact ? evidenceLabels[fit.tier] : provider + (fit ? ' · ' + evidenceLabels[fit.tier] : item.limited ? ' · Low confidence' : '')
       btn.onclick = () => choose(item.name, [item.city, activity, source].filter(Boolean).join(' · ') + ' · Confirm the company and operating site before outreach.', fit, item)
-      rows.append(btn)
-      if (!finderData.demo) rows.append(pageLinks(item))
+      target.append(btn)
+      if (!finderData.demo) target.append(pageLinks(item))
+    }
+    for (const result of matches.slice(start, end)) {
+      if (result.records.length === 1) {
+        appendListing(result.records[0], rows)
+        if (result.total > 1) rows.append(el('small', '1 matching listing of ' + format(result.total) + ' saved records with this name.', 'groupNote'))
+        continue
+      }
+      const details = el('details', '', 'listingGroup'), summary = el('summary')
+      const name = el('b', result.name)
+      name.dir = 'auto'
+      const cities = [...new Set(result.records.map(item => item.city || 'City unknown'))]
+      const area = el('span', cities.length <= 2 ? cities.join(' · ') : format(cities.length) + ' localities')
+      area.dir = 'auto'
+      summary.append(name, el('span', format(result.records.length) + ' matching listings'), area, el('strong', 'View locations ↓'))
+      details.append(summary, el('small', 'Same-name records · Company relationship unverified. ' + format(result.records.length) + ' matching listings of ' + format(result.total) + ' saved records. Select a location to research.', 'groupNote'))
+      const locations = el('div', '', 'groupLocations')
+      for (const item of result.records) appendListing(item, locations)
+      details.append(locations)
+      rows.append(details)
     }
   }
   function search() {
@@ -243,7 +303,7 @@ function mountDirectory() {
       button.setAttribute('aria-pressed', String(button.value === (button.dataset.sector ? group : city).value))
     }
     if (!index) return
-    matches = matchListings(index, input.value, city.value, group.value, filter.value, sourceFilter.value, equipment.value)
+    matches = groupListings(matchListings(index, input.value, city.value, group.value, filter.value, sourceFilter.value, equipment.value), totals)
     page(1)
   }
   function load() {
@@ -267,8 +327,9 @@ function mountDirectory() {
       }
       delete window.egyptListings
       index = entries
-      get('totalListings').textContent = format(index.length)
-      get('totalProspects').textContent = format(index.filter(row => row.fit && !row.limited).length)
+      for (const row of index) totals.set(row.key, (totals.get(row.key) || 0) + 1)
+      get('totalListings').textContent = format(totals.size)
+      get('totalProspects').textContent = format(groupListings(index.filter(row => row.fit && !row.limited)).length)
       loading = false
       search()
     }
@@ -327,4 +388,4 @@ function mountDirectory() {
   window.addEventListener('hashchange', openFromHash)
 }
 if (typeof document !== 'undefined') mountDirectory()
-if (typeof module !== 'undefined') module.exports = { indexListings, matchListings, listingPage }
+if (typeof module !== 'undefined') module.exports = { indexListings, matchListings, listingPage, groupListings }

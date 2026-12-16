@@ -150,7 +150,13 @@ nav button span { font-size:12px; font-variant-numeric:tabular-nums; color:var(-
 #egyptRows .fleet,#egyptRows .site { color:var(--green); font-weight:600 }
 #egyptRows .limited { color:#864611 }
 #directoryHint { line-height:1.55; overflow-wrap:anywhere }
-#egyptRows button,.columns { display:grid; width:100%; grid-template-columns:2fr 1.2fr 1fr auto; text-align:left; align-items:center; border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 18px; gap:12px; overflow-wrap:anywhere }
+#egyptRows button,#egyptRows .listingGroup > summary,.columns { display:grid; width:100%; grid-template-columns:2fr 1.2fr 1fr auto; text-align:left; align-items:center; border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 18px; gap:12px; overflow-wrap:anywhere }
+#egyptRows .listingGroup { border:0; padding:0 }
+#egyptRows .listingGroup > summary { background:#f1f6f6 }
+#egyptRows .listingGroup > summary:after { display:none }
+#egyptRows .listingGroup > summary:focus-visible { outline-offset:-3px }
+#egyptRows .groupNote { display:block; padding:8px 18px }
+#egyptRows .groupLocations { border-inline-start:3px solid #b9d3cb }
 .columns { background:#f1f6f6; font-size:14px; color:var(--muted); font-weight:600; border:0; padding-block:11px }
 .columns span:last-child { visibility:hidden }
 #egyptRows button:focus-visible { outline-offset:-3px }
@@ -160,7 +166,7 @@ nav button span { font-size:12px; font-variant-numeric:tabular-nums; color:var(-
 #egyptManual { margin:14px 0 }
 #directoryHint:empty { display:none }
 #directoryHint { margin-bottom:12px }
-@media(max-width:740px){ #egypt .filters input { grid-column:1/-1 } #egyptRows button { grid-template-columns:1fr auto; gap:3px } #egyptRows span { grid-column:1 } #egyptRows strong { grid-area:1/2/4/3 } }
+@media(max-width:740px){ #egypt .filters input { grid-column:1/-1 } #egyptRows button,#egyptRows .listingGroup > summary { grid-template-columns:1fr auto; gap:3px } #egyptRows span { grid-column:1 } #egyptRows strong { grid-area:1/2/4/3 } }
 #online,#offlineHint { margin-bottom:15px }
 #findSite { width:100%; color:white; background:var(--green); border:0; font-weight:600; margin-bottom:5px }
 #findSite:disabled { background:#526d69; cursor:default }

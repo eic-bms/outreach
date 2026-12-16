@@ -51,6 +51,12 @@ function roleCoverage({ keys, entries }) {
     other: entries.filter(entry => entry.role === null)
   }
 }
+function companyDomain(value) {
+  if (typeof value !== 'string' || value.length > 253 || value.trim() !== value) return ''
+  const domain = value.toLowerCase().replace(/^www\./, '')
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain) || /\.(?:local|internal|onion|localdomain)$/.test(domain)) return ''
+  return domain
+}
 function companyPages(meta) {
   const pages = {}
   if (typeof meta?.linkedin === 'string' && /^[\p{L}\p{N}_-]{1,100}$/u.test(meta.linkedin) && /\p{L}/u.test(meta.linkedin)) {
@@ -58,6 +64,19 @@ function companyPages(meta) {
   }
   if (typeof meta?.yellow === 'string' && /^[a-z0-9_&.-]+\/[0-9]+$/.test(meta.yellow) && /^[a-z0-9]/.test(meta.yellow)) {
     pages.yellow = 'https://yellowpages.com.eg/en/profile/' + meta.yellow
+  }
+  if (meta?.source === 'Wikidata' && typeof meta.sourceId === 'string' && meta.sourceId.trim() === meta.sourceId && /^Q[1-9][0-9]*$/.test(meta.sourceId)) {
+    pages.wikidata = 'https://www.wikidata.org/wiki/' + meta.sourceId
+  }
+  const domain = companyDomain(meta?.domain)
+  if (domain) {
+    pages.official = 'https://' + domain + '/'
+    if (meta?.source === 'Reviewed company' && typeof meta.sourceUrl === 'string') {
+      try {
+        const url = new URL(meta.sourceUrl)
+        if (url.protocol === 'https:' && !url.username && !url.password && !url.port && !url.search && !url.hash && companyDomain(url.hostname) === domain) pages.official = url.href
+      } catch { /* Keep only the validated domain link. */ }
+    }
   }
   return pages
 }
@@ -137,4 +156,4 @@ function contactSearch({ company, domain = '', key, mode, title, person = '' }) 
     rocket:webSearch('site:rocketreach.co ' + query),
     signal:webSearch('site:signalhire.com/profiles/ ' + query) }
 }
-if (typeof module !== 'undefined') module.exports = { fold, filterAccounts, searchResults, roleCoverage, webSearch, peopleSearch, profileSearch, contactSearch, companyPages }
+if (typeof module !== 'undefined') module.exports = { fold, filterAccounts, searchResults, roleCoverage, webSearch, peopleSearch, profileSearch, contactSearch, companyPages, companyDomain }
